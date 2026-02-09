@@ -1,0 +1,29 @@
+version: '3.8'
+services:
+  postgresDB:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: walletuser
+      POSTGRES_PASSWORD: walletpass
+      POSTGRES_DB: walletdb
+    ports:
+      - "5433:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./seed.sql:/docker-entrypoint-initdb.d/seed.sql
+
+  app:
+    build: .
+    environment:
+      DB_HOST: postgresDB
+      DB_USER: walletuser
+      DB_PASSWORD: walletpass
+      DB_DATABASE: walletdb
+      DB_PORT: 5432
+    ports:
+      - "3000:3000"
+    depends_on:
+      - postgresDB
+
+volumes:
+  db_data:
